@@ -4630,7 +4630,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             return { isValid: summons.every(smn => ![116141, 116142].includes(smn.id)) }
         }),
 
-    116146: () => card().name('友善伙伴').event().costSame(0).canSelectSummon(1)
+    116146: () => card().name('友善伙伴').event().costSame(1).canSelectSummon(1)
         .description('选一个我方召唤物，使其[可用次数]+1。然后立刻触发其【结束阶段】效果。')
         .src('#')
         .handle((_, event) => {
@@ -4638,7 +4638,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             cmds.addUseCnt({ summon: selectSummon, ignoreMax: true }).summonTrigger({ selectSummon });
         }),
 
-    116147: () => card().name('凶猛伙伴').event().costSame(0)
+    116147: () => card().name('凶猛伙伴').event().costSame(1)
         .description('召唤【smn116148】。')
         .src('#')
         .handle(() => ({ summon: 116148 })),
