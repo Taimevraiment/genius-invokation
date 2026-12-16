@@ -201,13 +201,14 @@ type Trigger = 'phase-start' | 'phase-end' | 'phase-dice' | 'game-start' | `acti
     `${TrgActive | TrgDice}switch` | `${TrgActive | TrgDice}switch-to` | `${TrgActive | TrgDice}switch-from` | 'card' |
     `${TrgGet | TrgOther}elReaction` | `getdice${TrgOppo}` | `${keyof typeof ELEMENT_REACTION}${TrgOppo}` | `${TrgOther}skill-dmg` |
     `${TrgGet | TrgOther}elReaction-${TrgEl}${TrgOppo}` | `${TrgOther}elReaction-Anemo:${TrgElRe}` | `${TrgOther}elReaction-Geo:${TrgElRe}` | 'ecard' |
-    'get-elReaction-oppo' | 'kill' | 'killed' | `${TrgOther}will-killed` | `${TrgOther | TrgAfter}dmg` | `${TrgOther}${TrgDmg}-dmg` | 'other-get-elReaction' |
-    'dmg-Swirl' | `${TrgElRe}-dmg-Swirl` | `${TrgOther | TrgAfter | TrgAll}getdmg` | `${TrgDmg}-getdmg${TrgOppo}` | 'getdmg-oppo' | 'revive' |
+    'get-elReaction-oppo' | 'kill' | 'killed' | `${TrgOther}will-killed` | `${TrgOther}dmg` | `${TrgOther}${TrgDmg}-dmg` | 'other-get-elReaction' |
+    'dmg-Swirl' | `${TrgElRe}-dmg-Swirl` | `${TrgOther | TrgAll}getdmg` | `${TrgDmg}-getdmg${TrgOppo}` | 'getdmg-oppo' | 'revive' |
     `heal${TrgOppo}` | `${TrgOther | TrgPre | TrgAll}heal` | `useReadySkill` | `status-destroy${TrgOppo}` | `summon-destroy` | 'destroy' |
     'calc' | 'reconcile' | 'discard' | `getcard${TrgOppo}` | `${TrgOther | TrgGet}${keyof typeof ELEMENT_REACTION}` | 'enter' | 'support-destroy' |
     `${TrgOther}vehicle${TrgOppo}` | 'change-turn' | 'turn-end' | `${TrgActive | TrgDice | TrgPre}switch${TrgOppo}` | 'hcard-calc' |
     `${TrgPre}get-status${TrgOppo}` | `summon-generate${TrgOppo}` | `drawcard${TrgOppo}` | 'reduce-dmg' | 'pick' | 'trigger' | 'slot-destroy' |
-    `${TrgPre}consumeNightSoul` | 'getNightSoul' | 'ready-skill' | 'reset' | 'adventure' | `${TrgOther}fallatk` | 'usecnt-add' | '';
+    `${TrgPre}consumeNightSoul` | 'getNightSoul' | 'ready-skill' | 'reset' | 'adventure' | `${TrgOther}fallatk` | 'usecnt-add' |
+    'dmg-after' | 'getdmg-after' | '';
 
 type Countdown = {
     limit: number, // 倒计时配置

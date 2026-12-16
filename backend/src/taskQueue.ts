@@ -72,8 +72,8 @@ export default class TaskQueue {
         let duration = 0;
         for (const [func, after = -1, before = -1] of funcs) {
             if (this.env != 'test' && isExec) await delay(before);
-            await func();
-            if (this.env != 'test' && isExec) await delay(after);
+            const isCancel = await func();
+            if (this.env != 'test' && isExec && !isCancel) await delay(after);
             duration += Math.max(0, before) + Math.max(0, after);
         }
         this._writeLog(`execTask-end-${taskType}:${duration}ms`, 'emit');

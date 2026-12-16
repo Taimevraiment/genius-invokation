@@ -1575,7 +1575,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2025/03/22/258999284/1f83f6f34b1af8920ebf43d40ca51e8c_8682815555943814152.png'),
 
     321028: () => card(474).name('「沃陆之邦」').since('v5.6.0').place().costAny(3)
-        .description('【我方角色准备技能时：】此角色获得3点【sts301025】。；【我方角色切换为出战角色后：】此角色获得2点【sts301025】。；（当锻炼层数到达3点时，治疗对应角色1点\\；当锻炼层数到达5点时，对应角色所造成的伤害+1）')
+        .description('【我方角色[准备技能]时：】此角色获得3点【sts301025】。；【我方角色切换为出战角色后：】此角色获得2点【sts301025】。；（当锻炼层数到达3点时，治疗对应角色1点\\；当锻炼层数到达5点时，对应角色所造成的伤害+1）')
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2025/05/06/258999284/798cd8c757e991c5d54ae762f455fbf5_5369716917521459765.png'),
 
     321029: () => card(500).name('墨色酒馆').since('v5.8.0').place().costAny(2).simulanka()
@@ -1616,12 +1616,8 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/03/29/80663279/f28c26f99db147b058626925522e6e66_846506133598698955.png'),
 
     321041: () => card(602).name('噩梦的预兆').since('v6.7.0').place().costSame(0)
-        .description('【打出及行动阶段开始时：】赋予敌方手牌中1张[当前元素骰费用]最高的手牌【sts201】，并赋予我方牌组顶的牌【sts201】。')
-        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/06/27/258999284/32fab34b56223cd6acfde0c68231071c_6567708345911802501.png')
-        .handle((_, { cmds }) =>
-            cmds.getStatus(201, { cnt: 1, mode: CMD_MODE.HighHandCard, isOppo: true })
-                .getStatus(201, { mode: CMD_MODE.TopPileCard })
-        ),
+        .description('【〔*[card]打出及〕行动阶段开始时：】赋予敌方手牌中1张[当前元素骰费用]最高的手牌【sts201】，并赋予我方牌组顶的牌【sts201】。')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/06/27/258999284/32fab34b56223cd6acfde0c68231071c_6567708345911802501.png'),
 
     321042: () => card().name('千柱之殿').since('v7.2.0').adventure().costSame(0)
         .description('【入场时：】生成1张随机【藏品】。；【结束阶段：】收集至多2个我方未使用的元素骰，每收集1个，生成1张随机【藏品】。')
@@ -1630,10 +1626,10 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
 
     321043: () => card(640).name('伊比尼伯龙之眼').since('v7.3.0').place().costSame(6)
         .description('【此卡牌进入手牌时：】治疗我方受伤最多的角色1点。；【我方宣布结束时：】如果此牌在手牌中，则随机将其置于我方牌组中。；【入场与结束阶段时：】赋予我方随机4张手牌【sts202】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/15/258999284/ddb42f5c5d47da77a8a86d2ae5f25e2f_7695653684123284795.png')
         .handle((card, event) => {
             const { execmds, trigger, heros } = event;
-            if (trigger == 'getcard' && heros.hasHurt) execmds.heal(1, { hidxs: heros.getMaxHurtHidxs() });
+            if (trigger == 'getcard') execmds.heal(1, { hidxs: heros.getMaxHurtHidxs() });
             if (trigger == 'end-phase') execmds.putCard({ card, mode: CMD_MODE.Random });
             return { triggers: ['getcard', 'end-phase'] }
         }),
@@ -1792,6 +1788,10 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
     322035: () => card(635).name('彩特琳德').since('v7.2.0').ally().costSame(1).costSame(0, 'v7.3.0')
         .description('【敌方打出名称不存在于我方本局最初牌组的牌时：】治疗我方受伤最多的角色1点。（每回合2次）')
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/11/02/258999284/5a7147e0e64316f0737e063f4ee45931_5711321190415668559.png'),
+
+    322036: () => card(651).name('宁宁·黑蛋').since('v7.4.0').ally().costSame(0)
+        .description('【〔*[card]入场时和〕行动阶段开始时：】如果我方牌组中包含至少3张[原本元素骰费用]不低于3的支援牌或事件牌，则从牌组中随机抽取1张。如果不满足，则弃置此牌。；【此卡牌在场上被弃置时：】将我方3个元素骰转换为[万能元素骰]。；[可用次数]：3')
+        .src('#'),
 
     323001: () => card(214).name('参量质变仪').offline('v1').item().costAny(2)
         .description('【双方角色使用技能后：】如果造成了元素伤害，此牌积累1个「质变进度」。；此牌已累积3个「质变进度」时，弃置此牌并生成3个不同的基础元素骰。')
@@ -1980,6 +1980,9 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/11/03/258999284/505228bc154a8206a7733d781f804fdf_2860863682384504132.png'),
 
     331014: () => elTransfiguration(641, ELEMENT_TYPE.Hydro, ELEMENT_TYPE.Cryo, '冻结', 14).since('v7.3.0')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/15/258999284/a31b7bdefe77bc9a3f79e6e11c9592e1_652496513202884827.png'),
+
+    331015: () => elTransfiguration(652, ELEMENT_TYPE.Pyro, ELEMENT_TYPE.Cryo, '融化', 15).since('v7.4.0')
         .src('#'),
 
     331101: () => elCard(223, ELEMENT_TYPE.Cryo)
@@ -2726,11 +2729,31 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
 
     332067: () => card(642).name('奔月').since('v7.3.0').event().costSame(1)
         .description('抓1张「场地」牌，我方支援区每有1张卡牌，则额外赋予其1层【sts202】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/15/258999284/8abd4f23b8f9a15e0b6f3d3d73edc595_1436868961755884417.png')
         .handle((_, event) => {
             const { cmds, supports } = event;
             cmds.getCard(1, { isFromPile: true, subtype: CARD_SUBTYPE.Place })
                 .callback((cmds, cards) => supports.length && cmds.getStatus([[202, supports.length]], { card: cards![0].entityId }))
+        }),
+
+    332068: () => card(653).name('那些我们所留驻的').since('v7.4.0').event().costSame(0)
+        .description('我方手牌数量不低于3时可用。；【此卡牌被打出时：】治疗我方出战角色1点。；【若我方手牌数量不低于4：】额外将1张此牌随机置入我方牌组。；【若我方手牌数量不低于7：】额外为我方出战角色附属一层[护盾]。')
+        .src('#')
+        .handle((card, event) => {
+            const { cmds, hcardsCnt } = event;
+            cmds.heal(1);
+            if (hcardsCnt >= 4) cmds.addCard(1, card.id);
+            if (hcardsCnt >= 7) cmds.getStatus(203);
+            return { isValid: hcardsCnt >= 3 }
+        }),
+
+    332069: () => card(654).name('炽烈的惊喜').since('v7.4.0').event().costSame(0)
+        .description('在双方牌组中各随机生成4张事件牌。')
+        .src('#')
+        .handle((_, event) => {
+            const { cmds, getCardIds } = event;
+            cmds.addCard(4, getCardIds(c => c.type == CARD_TYPE.Event), { isNotPublic: true })
+                .addCard(4, getCardIds(c => c.type == CARD_TYPE.Event), { isNotPublic: true, isOppo: true });
         }),
 
     333001: () => card(265).name('绝云锅巴').offline('v2').food().costSame(0).canSelectHero(1)
@@ -2938,7 +2961,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             const { source, execmds } = event;
             if (source != 111092) return;
             execmds.getCard(1);
-            return { triggers: 'after-dmg' }
+            return { triggers: 'dmg-after' }
         }),
 
     211101: () => card(338).name('以有趣相关为要义').since('v4.5.0').offline('v4').talent(1).costCryo(3).perCnt(1)
@@ -3024,6 +3047,42 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
     211171: () => card(558).name('依随的策援').since('v6.4.0').talent(1).costCryo(3)
         .description('{action}；装备有此卡牌的【hro】在场时，【sts111171】触发后会额外使该角色本回合下次「普通攻击」造成的[物理伤害]+2。')
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/02/25/288180982/1e57a66c80c1aba48bf3bcab8c8e7513_8901422416588149921.png'),
+
+    211181: () => card(646).name('爱若流光，逝如欢歌').since('v7.4.0').talent(1).costCryo(1).perCnt(0b11)
+        .description('{action}；【装备有此牌的〖hro〗使用〖ski,2〗后：】获得9层【sts111183】。（每回合1次）；【装备有此牌的〖hro〗使用〖ski〗后：】获得5层【sts111182】。（每回合1次）')
+        .src('#')
+        .handle((card, event) => {
+            const { execmds, trigger } = event;
+            const isTriggered1 = trigger == 'skilltype3' && (card.perCnt >> 0 & 1) == 1;
+            const isTriggered2 = trigger == 'skilltype2' && (card.perCnt >> 1 & 1) == 1;
+            const triggers: Trigger[] = [];
+            if (isTriggered1) {
+                triggers.push('skilltype3')
+                execmds.getStatus([[111183, 9]]);
+            }
+            if (isTriggered2) {
+                triggers.push('skilltype2');
+                execmds.getStatus(111182);
+            }
+            return {
+                triggers,
+                exec: () => {
+                    if (isTriggered1) card.setPerCnt(card.perCnt & ~(1 << 0));
+                    if (isTriggered2) card.setPerCnt(card.perCnt & ~(1 << 1));
+                }
+            }
+        }),
+
+    211182: () => card(647).name('不愈之刺').since('v7.4.0').hexenzirkel(-2).costCryo(1)
+        .description('[战斗行动]：我方出战角色为【hro】时，装备此牌。；〔*[card]【hro】装备此牌后：我方场上每有1张「天赋」，【hro】获得3层【sts111183】。〕；装备有此牌的【hro】使用【rsk11184】或【ski,2】时：如果【sts111183】已达到9层，则本次造成的伤害+3。')
+        .src('#')
+        .handle((_, event) => {
+            const { heros, hero: { heroStatus }, cmds, skill } = event;
+            const talentCnt = heros.reduce((a, c) => a + c.equipments.filter(s => s.hasSubtype(CARD_SUBTYPE.Talent)).length, 0);
+            if (talentCnt > 0) cmds.getStatus([[111183, talentCnt * 3]]);
+            if (skill?.id != 11184 && skill?.id != 11183 || heroStatus.get(111183)?.useCnt != 9) return;
+            return { triggers: 'skill', addDmgCdt: 3 }
+        }),
 
     212011: () => card(69).name('光辉的季节').offline('v1').talent(1).costHydro(3).costHydro(4, 'v4.2.0').perCnt(1)
         .description('{action}；装备有此牌的【hro】在场时，【smn112011】会使我方执行「切换角色」行动时少花费1个元素骰。（每回合1次）')
@@ -3364,12 +3423,39 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             return { triggers: 'phase-start' }
         }),
 
+    213181: () => card(648).name('静念').since('v7.4.0').talent(0).costPyro(1).anydice(1).perCnt(1)
+        .description('{action}；装备有此牌的【hro】使用「普通攻击」少花费一个[无色元素骰]。（每回合1次）；使用「普通攻击」后，抓一张「天赋」牌。')
+        .src('#')
+        .handle((card, event) => ({
+            triggers: ['skilltype1', 'after-skilltype1'],
+            minusDiceSkill: isCdt(card.perCnt > 0, { skilltype1: [0, 1, 0] }),
+            exec: () => {
+                const { trigger, isMinusDiceSkill, execmds, hcard } = event;
+                if (trigger == 'skilltype1' && isMinusDiceSkill && !hcard && card.perCnt > 0) card.minusPerCnt();
+                if (trigger == 'after-skilltype1') execmds.getCard(1, { subtype: CARD_SUBTYPE.Talent, isFromPile: true });
+            }
+        })),
+
+    213182: () => card(649).name('光自暗来').since('v7.4.0').hexenzirkel(-4).costPyro(12).variables('handcard', 1)
+        .description('[战斗行动]：装备给我方的【hro】。；〔*[card]生成1层【sts113183】。〕；装备有此牌的【hro】在场时，我方【sts113183】造成的伤害翻倍。；【我方打出「天赋」牌后：】赋予此牌2层【sts202】。')
+        .src('#')
+        .handle((card, event) => {
+            const { cmds, execmds, hcard, trigger } = event;
+            cmds.getStatus(113183);
+            if (trigger == 'card' && hcard?.hasSubtype(CARD_SUBTYPE.Talent)) {
+                execmds.getStatus([[202, 2]], { card: card.entityId });
+            }
+            return { triggers: 'card', isAddTask: false }
+        }),
+
     214011: () => card(86).name('噬星魔鸦').offline('v4').talent(1).costElectro(3)
         .description('{action}；装备有此牌的【hro】生成的【smn114011】，会在【hro】「普通攻击」后造成2点[雷元素伤害]。（需消耗[可用次数]）')
         .src('https://uploadstatic.mihoyo.com/ys-obc/2022/12/07/183046623/95879bb5f97234a4af1210b522e2c948_1206699082030452030.png'),
 
     214012: () => card(616).name('宵世幻奏').since('v7.0.0').hexenzirkel().costElectro(2).perCnt(3)
-        .description('{quick。}；〔*[card]召唤【smn114011】。〕；【smn114011】在场时，我方[雷元素相关反应]造成的伤害+1。（每回合3次）')
+        .subtype(ver => ver.gte('v7.4.0'), CARD_SUBTYPE.Action)
+        .description('[战斗行动]：装备给我方的【hro】。；〔*[card]召唤【smn114011】。〕；【smn114011】在场时，我方[雷元素相关反应]造成的伤害+1。（每回合3次）')
+        .description('{quick。}；〔*[card]召唤【smn114011】。〕；【smn114011】在场时，我方[雷元素相关反应]造成的伤害+1。（每回合3次）', 'v7.4.0')
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/08/11/258999284/597c14715883aae2532c0e1131015d7e_4667715454188777212.png')
         .handle((card, event) => {
             const { cmds, summons } = event;
@@ -3899,9 +3985,19 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             return { triggers: 'trigger', exec: () => card.minusPerCnt() }
         }),
 
+    216131: () => card(650).name('魂魄往而身从之').since('v7.4.0').talent(1).costGeo(2).perCnt(1)
+        .description('{action，并将2张【crd211】加入手牌}；装备有此牌的【hro】在场时，使用【crd116132】时，少花费一个[岩元素骰]。（每回合1次）')
+        .src('#')
+        .handle((card, event) => {
+            const { cmds, hcard, isMinusDiceCard } = event;
+            cmds.after.getCard(2, { card: 211 }).res;
+            if (hcard?.id != 116132 || card.perCnt <= 0) return;
+            return { triggers: 'card', minusDiceCard: 1, exec: () => isMinusDiceCard && card.minusPerCnt() }
+        }),
+
     216141: () => card(639).name('大师级的冒险者').since('v7.3.0').talent(0).costGeo(1).anydice(1).perCnt(1)
         .description('{action在敌方场上召唤【smn116145】，并}；装备有此牌的【hro】在场时，我方【hro】使用【ski】时，少花费2个[无色元素骰]（每回合1次），并且我方【hro】使用【ski】后，使敌方场上随机召唤物[可用次数]-1，基于目标召唤物生成一张手牌。；选中目标为【smn116145】时，生成手牌【crd116149】。；选中目标为其他召唤物且其[可用次数]至少为2时，生成手牌【crd116146】。；选中目标为其他召唤物且其[可用次数]少于2时，生成手牌【crd116147】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/9192dd9748c13ad690f9266123f0dd15_6814588503380234880.png')
         .handle((card, event) => {
             const { cmds, execmds, trigger, esummons, isMinusDiceSkill, hcard, random } = event;
             cmds.getSummon(116145, { isOppo: true });
@@ -4413,6 +4509,15 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             return { notPreview: true }
         }),
 
+    111184: () => card().name('镂骨彻心').event(true).costCryo(3).userType()
+        .description('[战斗行动]：【hro】为出战角色时可以使用。；消耗全部【sts111182】，[准备技能]：【rsk11184】。')
+        .src('#')
+        .handle((card, { hero }) => ({
+            status: 111185,
+            isValid: hero.id == card.userType,
+            exec: () => hero.heroStatus.get(111182)?.dispose(),
+        })),
+
     112113: () => card().name('圣俗杂座').event().costSame(0).canSelectHero(1).userType()
         .description('在「始基力:荒性」和「始基力:芒性」之中，切换【hro】的形态。；如果我方场上存在【smn112111】或【smn112112】，也切换其形态。')
         .src('https://act-upload.mihoyo.com/wiki-user-upload/2024/06/03/258999284/6b2b966c07c54e8d86dd0ef057ae5c4a_6986508112474897949.png')
@@ -4616,14 +4721,24 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             cmds.attack(1, DAMAGE_TYPE.Geo, { hidxs: selectHeros })
         }),
 
+    116132: () => card().name('灵驹飞踏').event(true).costGeo(1).userType()
+        .description('【行动阶段开始时：】弃置此牌，调和我方1个元素骰。；[战斗行动]：【hro】为出战角色时可以使用。；【hro】使用技能【rsk16137】。')
+        .src('#')
+        .handle((card, event) => {
+            const { cmds, execmds, hero } = event;
+            cmds.useSkill({ skillId: 16137 });
+            execmds.discard({ card, mode: CMD_MODE.IsPublic }).changeDice({ cnt: 1, isFront: true });
+            return { triggers: 'phase-start', isValid: hero.id == card.userType }
+        }),
+
     116143: () => card().name('露米，以超厉害形态出击！').event().costSame(0)
         .description('我方场上不存在【露米】时可用。；召唤【smn116142】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/319b0fadedc2861c7452cc0a451bb378_900135950727484168.png')
         .handle((_, { summons }) => ({ isValid: summons.every(smn => ![116141, 116142].includes(smn.id)), summon: 116142 })),
 
     116144: () => card().name('露米，以究极厉害形态出击！').event().costSame(0)
         .description('我方场上不存在【露米】时可用。；造成3点[岩元素伤害]。；召唤【smn116141】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/05b15ee82e5dcbde2411b153da60e770_4793910023358151275.png')
         .handle((_, event) => {
             const { summons, cmds } = event;
             cmds.attack(3).getSummon(116141);
@@ -4632,7 +4747,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
 
     116146: () => card().name('友善伙伴').event().costSame(1).canSelectSummon(1)
         .description('选一个我方召唤物，使其[可用次数]+1。然后立刻触发其【结束阶段】效果。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/b37e9d197133dfdce33513327a0a75a2_1834779316679691705.png')
         .handle((_, event) => {
             const { selectSummon, cmds } = event;
             cmds.addUseCnt({ summon: selectSummon, ignoreMax: true }).summonTrigger({ selectSummon });
@@ -4640,12 +4755,12 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
 
     116147: () => card().name('凶猛伙伴').event().costSame(1)
         .description('召唤【smn116148】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/fff5c8ab2aacfaca501e2636859480b8_8437222594087860931.png')
         .handle(() => ({ summon: 116148 })),
 
     116149: () => card().name('银色豚兽').event().costSame(0)
         .description('召唤【smn116140】。')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/b75e22727bfd6da3c7c149c1d7f1501c_7656320805613181041.png')
         .handle(() => ({ summon: 116140 })),
 
     117121: () => card().name('诳言之核').event(true).costDendro(5).userType()
@@ -5090,10 +5205,18 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
 
     303141: () => card().name('冻结祝佑·寒水').support().costHydro(1).from(331014)
         .description('【投掷阶段：】总是投出2个[水元素骰]和2个[冰元素骰]。；【我方触发‹2›‹1›冻结反应后：】赋予敌方[当前元素骰费用]最低的2张手牌【sts201】和【sts207】。；【结束阶段：】对敌方出战角色附着‹1冰元素›。如果敌方本回合内打出的行动牌小于2张，则治疗我方受伤最多的角色2点。')
-        .src('#'),
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/15/258999284/ac796827e74d57cca7977d7957ab868c_1393167303220010504.png'),
 
     303142: () => card().name('冻结祝佑·冰裂').support().costCryo(1).from(331014)
         .description('【投掷阶段：】总是投出2个[水元素骰]和2个[冰元素骰]。；我方造成的[物理伤害]+1。；【结束阶段：】对敌方被冻结的角色造成0点[物理伤害]。')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/15/258999284/b62419acf9658c1bbe919e4c4cbd78c4_7172618542473359861.png'),
+
+    303151: () => card().name('融化祝佑·极限连域').support().costPyro(2).from(331015)
+        .description('【投掷阶段：】总是投出2个[火元素骰]和2个[冰元素骰]。；【我方造成伤害时：】如果造成的伤害不低于4，则抓1张牌。')
+        .src('#'),
+
+    303152: () => card().name('融化祝佑·极限骤温').support().costCryo(1).from(331015)
+        .description('【投掷阶段：】总是投出2个[火元素骰]和2个[冰元素骰]。；我方角色「普通攻击」造成的伤害+1。；【我方角色使用「普通攻击」时：】少花费1个[无色元素骰]。（每回合2次）')
         .src('#'),
 
     303230: () => card().name('海底宝藏').event().costSame(0).from(322027)

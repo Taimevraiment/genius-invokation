@@ -595,7 +595,7 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
             if (!hero) return;
             const nightSoul = hero.heroStatus.get(111141);
             if (!nightSoul) return;
-            if (trigger == 'after-getdmg') {
+            if (trigger == 'getdmg-after') {
                 if (nightSoul.useCnt == 0) return;
                 cmds.consumeNightSoul(hero.hidx).getStatus(111142);
                 return { triggers: trigger }
@@ -695,6 +695,44 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
             heal: 1,
             exec: () => status.minusUseCnt(),
         })),
+
+    111181: () => status('奇谋').heroStatus().icon('ski,1').roundCnt(2).type(STATUS_TYPE.Usage, STATUS_TYPE.Enchant)
+        .description('所附属角色造成的[物理伤害]变为[冰元素伤害]。；【所附属角色使用普通攻击后：】附属5层【sts111182】。；【所附属角色以外的我方造成伤害时：】附属1层【sts111183】\\；如果造成的伤害不低于3，则额外附属2层【sts111183】。；【所附属角色切换至后台时：】移除【sts111182】、【sts111183】以及此牌。；[roundCnt]')
+        .handle((status, event) => {
+            const { cmds, allDmg, trigger, hero: { heroStatus }, skill } = event;
+            if (trigger == 'after-skilltype1') cmds.getStatus(111182);
+            else if (trigger == 'dmg-after' && (!skill?.isHeroSkill || getHidById(skill.id) != getHidById(status.id))) {
+                cmds.getStatus([[111183, allDmg >= 3 ? 3 : 1]]);
+            }
+            return {
+                triggers: ['dmg-after', 'after-skilltype1', 'switch-from'],
+                attachEl: DAMAGE_TYPE.Cryo,
+                exec: () => {
+                    if (trigger != 'switch-from') return;
+                    heroStatus.get(111182)?.dispose();
+                    heroStatus.get(111183)?.dispose();
+                    status.dispose();
+                }
+            }
+        }),
+
+    111182: () => status('欢悦').heroStatus().useCnt(5).maxCnt(10).type(STATUS_TYPE.Usage)
+        .description('此牌最多累计10层。；此效果每有5层，使用【crd111184】时，少花费一个[冰元素骰]。')
+        .handle((status, { hcard }) => ({ minusDiceCard: isCdt(hcard?.id == 111184, Math.floor(status.useCnt / 5)) })),
+
+    111183: (cnt: number = 1) => status('争胜').heroStatus().useCnt(cnt).maxCnt(9).type(STATUS_TYPE.AddDamage)
+        .description('此牌最多累计9层。；【所附属角色使用〖rsk11184〗或〖ski,2〗时：】消耗此牌全部层数，每消耗3层，本次造成的伤害+1。')
+        .handle((status, event) => {
+            const { skill } = event;
+            if (skill?.id != 11184 && skill?.id != 11183) return;
+            return {
+                triggers: 'skill',
+                addDmgCdt: Math.floor(status.useCnt / 3),
+                exec: () => status.dispose(),
+            }
+        }),
+
+    111185: () => readySkillStatus('镂骨彻心（准备中）', 11184),
 
     112021: (isTalent: boolean = false) => status('雨帘剑').combatStatus().useCnt(2).useCnt(3, isTalent)
         .type(STATUS_TYPE.Barrier).talent(isTalent).barrierCdt(3).barrierCdt(2, ver => (ver.gte('v4.2.0') || ver.isOffline) && isTalent)
@@ -958,7 +996,7 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
 
     112151: () => status('西风之眷').combatStatus().icon('ski,2').useCnt(2).type(STATUS_TYPE.Usage)
         .description('【我方出战角色受到伤害后：】生成1层【sts203】。；[useCnt]')
-        .handle(status => ({ triggers: 'after-getdmg', status: 203, exec: () => status.minusUseCnt() })),
+        .handle(status => ({ triggers: 'getdmg-after', status: 203, exec: () => status.minusUseCnt() })),
 
     112152: () => status('雾雨秘迹').combatStatus().icon('ski,1').useCnt(1).type(STATUS_TYPE.Usage)
         .description('【敌方切换角色后：】对敌方出战角色造成1点[水元素伤害]。；【我方切换角色后：】生成1个随机基础元素骰。；[useCnt]')
@@ -1349,6 +1387,32 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
             if (!event.heros.get(status.id)?.isFront) return;
             return { triggers: ['Melt', 'Vaporize'], addDmgCdt: 3, exec: () => status.minusUseCnt() }
         }),
+
+    113181: () => status('虚己之赐').heroStatus().icon('ski,1').roundCnt(1).perCnt(1).type(STATUS_TYPE.AddDamage, STATUS_TYPE.Round)
+        .description('本回合下次造成的伤害+1。；【所附属角色造成伤害后：】回合结束时，自身升变为【sts113182】。；[roundCnt]')
+        .handle((status, event) => ({
+            triggers: status.perCnt > 0 ? 'skill-dmg' : 'phase-end',
+            addDmg: isCdt(status.perCnt > 0, 1),
+            exec: () => {
+                const { trigger, cmds } = event;
+                if (trigger == 'skill-dmg') status.minusPerCnt();
+                else if (status.perCnt <= 0) cmds.getStatus(113182);
+            }
+        })),
+
+    113182: () => status('圣祝之引').heroStatus().useCnt(2).type(STATUS_TYPE.AddDamage)
+        .description('造成的伤害+2。；[useCnt]')
+        .handle(status => ({ triggers: 'skill-dmg', addDmg: 2, exec: () => status.minusUseCnt() })),
+
+    113183: (cnt: number = 1) => status('默观颂祷').combatStatus().icon('ski,2').useCnt(cnt).maxCnt(MAX_USE_COUNT).type(STATUS_TYPE.Attack)
+        .description('【我方角色造成伤害后：】造成等额的[穿透伤害]。；[useCnt]')
+        .handle((status, event) => ({
+            triggers: isCdt(event.skill?.isHeroSkill, 'dmg-after'),
+            damage: event.allDmg * (event.heros.get(status.id)?.equipments.some(e => e.id == 213182) ? 2 : 1),
+            element: DAMAGE_TYPE.Pierce,
+            hidxs: event.eheros.frontHidx,
+            exec: () => status.minusUseCnt(),
+        })),
 
     114021: (cnt: number = 2) => status('雷狼').heroStatus().icon('ski,2').roundCnt(cnt).type(STATUS_TYPE.Attack)
         .description('【所附属角色使用「普通攻击」或「元素战技」后：】造成2点[雷元素伤害]。；[roundCnt]')
@@ -2045,6 +2109,21 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
             if (trigger == 'summon-generate') return { triggers: trigger, isAddTask: true, exec: () => status.addUseCnt() }
             return { triggers: 'Geo-getdmg-oppo', addDmgCdt: 1, isTrigger: true, exec: () => status.minusUseCnt() }
         }),
+
+    116131: () => status('「月转时隙」').heroStatus().icon('ski,1').roundCnt(1).perCnt(2).type(STATUS_TYPE.Enchant, STATUS_TYPE.Usage)
+        .description('所附属角色造成的[物理伤害]变为[岩元素伤害]。；【所附属角色使用普通攻击时：】少花费1个[岩元素骰]。（每回合2次）；【所附属角色使用普通攻击后：】若手牌中没有【crd116132】，则将1张【crd116132】加入手牌。（每回合2次）；[roundCnt]')
+        .handle((status, event) => ({
+            triggers: isCdt(status.perCnt > 0, 'skilltype1'),
+            attachEl: ELEMENT_TYPE.Geo,
+            minusDiceSkill: isCdt(status.perCnt > 0, { skilltype1: [1, 0, 0], elDice: ELEMENT_TYPE.Geo }),
+            exec: () => {
+                const { isMinusDiceSkill, hcards, cmds } = event;
+                const has116132 = !!hcards.find(c => c.id == 116132);
+                if (!isMinusDiceSkill && !has116132) return;
+                if (!has116132) cmds.getCard(1, { card: 116132 });
+                status.minusPerCnt();
+            }
+        })),
 
     117012: () => status('新叶').combatStatus().icon(STATUS_ICON.AtkSelf).useCnt(1).roundCnt(1).type(STATUS_TYPE.Attack)
         .description('【我方角色的技能引发[草元素相关反应]后：】造成1点[草元素伤害]。（每回合1次）；[roundCnt]')

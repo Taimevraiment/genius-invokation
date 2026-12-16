@@ -88,18 +88,17 @@ export default class CmdsGenerator {
         card?: Card | (Card | number)[] | number, exclude?: number | number[], include?: number | number[],
         isOppo?: boolean, isFromPile?: boolean, until?: boolean, mode?: number, cardFilter?: (card: Card) => boolean,
     } = {}) {
-        const { subtype, cardTag, card, exclude, include, isOppo, isFromPile, until, mode,
-            cardAttachment, cardFilter = getCardFilter(subtype, cardTag, cardAttachment) } = options;
+        const { subtype, cardTag, card, exclude, include, isOppo, isFromPile, until, mode, cardAttachment, cardFilter } = options;
         this._add({
             cmd: 'getCard',
             cnt,
             card,
             hidxs: convertToArray(isCdt(subtype || cardTag, exclude, include)),
             isOppo,
-            isAttach: isCdt(card || subtype || cardTag || cardAttachment, isFromPile),
+            isAttach: isCdt(card || subtype || cardTag || cardAttachment || !!cardFilter, isFromPile),
             mode,
             status: +!!until,
-            cardFilter,
+            cardFilter: cardFilter ?? getCardFilter(subtype, cardTag, cardAttachment),
         });
         return this;
     }

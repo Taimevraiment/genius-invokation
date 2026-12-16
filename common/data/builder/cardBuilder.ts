@@ -198,14 +198,15 @@ export class GICard extends Entity {
             if (subType.includes(CARD_SUBTYPE.Action)) {
                 if (!this.UI.explains.includes(ski)) this.UI.explains.unshift(ski);
                 const ohandle = handle;
-                const skillId = userType == -2 ? -1 : hid * 10 + (userType as number) + 1;
-                // const skillId = userType == -2 ? -1 : (userType as number) + 1;
-                const needFront = userType != -1;
+                const skillId = userType == -2 || userType == -4 ? -1 : hid * 10 + (userType as number) + 1;
+                const needFront = userType != -1 && userType != -4;
                 handle = (card, event, ver) => {
                     const { slotUse, autoUse, cmds } = event;
                     const ohandleres = ohandle?.(card, event, ver);
                     if (slotUse && !cmds.isUseSkill && skillId != -1) {
                         cmds.useSkill({ skillId, autoUse });
+                        const afterCmds = [...cmds.after.value];
+                        cmds.group().addCmds(afterCmds);
                         return { triggers: 'skill', ...ohandleres }
                     }
                     return { ...ohandleres, isValid: (ohandleres?.isValid ?? true) && (!needFront || !!event.heros.get(hid)?.isFront) };
@@ -219,6 +220,7 @@ export class GICard extends Entity {
                 }
             }
             this.UI.description = this.UI.description
+                .replace(/{action，([^\}]*)}/, `[战斗行动]：我方出战角色为【hro】时，装备此牌。；【hro】装备此牌后，立刻使用一次‹#f4dca2【ski】›，$1。`)
                 .replace(/{action([^\}]*)}/, `[战斗行动]：我方出战角色为【hro】时，装备此牌。；【hro】装备此牌后，$1立刻使用一次‹#f4dca2【ski】›。`)
                 .replace(/{quick([^\}]*)}/, '〔*[card][快速行动]：装备给我方的【hro】$1〕')
                 .replace(/(?<=〖)ski(?=〗)/g, ski)
@@ -415,11 +417,17 @@ class CardBuilder extends BaseCostBuilder {
         this._readySkillStatus = readySkillStatusId;
         return this;
     }
-    // >=0为技能序号(从0开始) -1为不使用技能仅装备 -2为不使用技能但为战斗行动地装备(必须为出战角色) -3为必须角色出战才能装备
+    /**
+     * >=0为技能序号(从0开始)
+     * -1为仅装备
+     * -2为必须角色出战且战斗行动地装备
+     * -3为必须角色出战才能装备
+     * -4为战斗行动地装备
+     */
     talent(skillIdx: number = -1, version: Version = 'vlatest') {
         if (version == 'vlatest') this.subtype(CARD_SUBTYPE.Talent);
         if (skillIdx != -1) {
-            if ((version == 'vlatest' || skillIdx == -2) && skillIdx != -3) this.subtype(CARD_SUBTYPE.Action);
+            if ((version == 'vlatest' || skillIdx == -2 || skillIdx == -4) && skillIdx != -3) this.subtype(CARD_SUBTYPE.Action);
             this._userType.set([version, skillIdx]);
         }
         return this.equipment();

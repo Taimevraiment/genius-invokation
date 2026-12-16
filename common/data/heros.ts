@@ -367,6 +367,21 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
                 })
         ),
 
+    1118: () => hero(643).name('洛恩').since('v7.4.0').mondstadt().cryo().polearm()
+        .src('#')
+        .avatar('#AvatarIcon_Lohen')
+        .normalSkill('西风枪术·破誓')
+        .skills(
+            skill('奇兵诡出').description('本角色附属【sts111181】，并将一张【crd111184】加入手牌。')
+                .src('#',
+                    '')
+                .elemental().cost(2).handle(({ cmds }) => (cmds.getCard(1, { card: 111184 }), { status: 111181 })),
+            skill('裁罚遂成').description('{dealDmg}。')
+                .src('#',
+                    '')
+                .burst(3).damage(6).cost(3)
+        ),
+
     1201: () => hero(9).name('芭芭拉').offline('v1').maxHp(12).maxHp(10, 'v6.5.0', 'v1').mondstadt().hydro().catalyst()
         .src('https://uploadstatic.mihoyo.com/ys-obc/2022/12/05/12109492/f3e20082ab5ec42e599bac75159e5219_4717661811158065369.png')
         .avatar('https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_char_icon_ud1cjg/e92854385a3584dbbbd087ee5c49c69d.png')
@@ -1072,6 +1087,24 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
                     else if (trigger == 'after-skilltype2') cmds.changeSkill(hidx, 13173, 2);
                     return { triggers: ['after-skilltype1', 'after-skilltype2'] }
                 })
+        ),
+
+    1318: () => hero(644).name('尼可').since('v7.4.0').pyro().catalyst()
+        .src('#')
+        .avatar('#AvatarIcon_Nicole')
+        .normalSkill('托喻')
+        .skills(
+            skill('圣言默示·未现之光').description('生成2层[护盾]，为我方所有角色附属【sts113181】。')
+                .src('#',
+                    '')
+                .elemental().cost(3).handle(event => {
+                    const { cmds, heros } = event;
+                    cmds.getStatus([[203, 2]]).getStatus(113181, { hidxs: heros.allHidxs() });
+                }),
+            skill('圣言默示·天路历程').description('生成2层【sts113183】。')
+                .src('#',
+                    '')
+                .burst(2).cost(3).handle(() => ({ status: [[113183, 2]] }))
         ),
 
     1401: () => hero(26).name('菲谢尔').offline('v4').mondstadt().electro().bow()
@@ -2054,14 +2087,42 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
                 })
         ),
 
-    1614: () => hero(638).name('莉奈娅').since('v7.3.0').maxHp(11).nodkrai().geo().bow()
+    1613: () => hero(645).name('兹白').since('v7.4.0').liyue().geo().sword()
         .src('#')
-        .avatar('#AvatarIcon_Linnea')
+        .avatar('#AvatarIcon_Zibai')
+        .normalSkill('金铗点桂')
+        .skills(
+            skill('天地忽然身').description('本角色附属【sts116131】。')
+                .src('#',
+                    '')
+                .elemental().cost(2).handle(() => ({ status: 116131 })),
+            skill('三垣威仪法').description('{dealDmg}，自动免费打出手牌中的3张【crd211】。')
+                .src('#',
+                    '')
+                .burst(3).damage(5).cost(3).handle(({ cmds }) => cmds.useCard({ card: 211 }).repeat(2).res),
+            skill('月兆祝赐·浮明若流').description('本局游戏中，敌方受到‹2›‹6›【结晶（水）反应】时，改为[月结晶]反应。；敌方受到[月结晶]反应后：为我方出战角色附属2层【sts210】。（每回合1次）')
+                .src('#',
+                    '')
+                .passive().perCnt(1).handle(event => {
+                    const { skill, trigger, playerInfo, cmds } = event;
+                    if (trigger == 'game-start') {
+                        playerInfo.isLunarCrystallize = true;
+                        return { triggers: trigger, isNotAddTask: true }
+                    }
+                    if (skill.perCnt <= 0) return;
+                    cmds.getStatus([[210, 2]]);
+                    return { triggers: 'LunarCrystallize-oppo', exec: () => skill.minusPerCnt() }
+                })
+        ),
+
+    1614: () => hero(638).name('莉奈娅').since('v7.3.0').maxHp(11).nodkrai().geo().bow()
+        .src('https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/6b21d494/820dcb7b21103febc822c49123eb8095.png')
+        .avatar('https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/6b21d49b/663ca1d4dae393f111f95e91ccb2b566.png')
         .normalSkill('捕获方案')
         .skills(
             skill('对策·露米呀吼吼！').description('生成手牌【crd116143】。如果手牌中已有【crd116143】，则改为将随机1张【crd116143】转化为【crd116144】。')
-                .src('#',
-                    '')
+                .src('https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/69d58cc0/35edb109029746ec11551076161445eb.png',
+                    'https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/4ab38ff23256c93aec18b7a82d7786bf_5776296344757356512.png')
                 .elemental().cost(2).handle(event => {
                     const { cmds, hcards, random } = event;
                     if (hcards.every(c => c.id != 116143)) cmds.getCard(1, { card: 116143 });
@@ -2071,15 +2132,15 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
                     }
                 }),
             skill('备忘·绝境生存指南').description('{dealDmg}，治疗我方全体角色1点，生成手牌【crd116143】。')
-                .src('#',
-                    '')
+                .src('https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/6b21d49b/f144ed009b69e43db69fb4ef82a6c422.png',
+                    'https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/a37815387585b52987cd71834021f867_4987650991413557386.png')
                 .burst(2).damage(2).cost(3).handle(event => {
                     const { cmds, heros } = event;
                     cmds.heal(1, { hidxs: heros.allHidxs() }).getCard(1, { card: 116143 });
                 }),
             skill('月兆祝赐·栖地考察').description('本局游戏中，敌方受到‹2›‹6›【结晶（水）反应】时，改为[月结晶]反应。；【双方「召唤物」入场后：】我方获得【sts218】。（每回合1次）')
-                .src('#',
-                    '')
+                .src('https://act-webstatic.mihoyo.com/hk4e/e20200928calculate/item_icon/6b21d49b/157eaed83c3699b55ff1927d3fd82560.png',
+                    'https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/6231953e42d59e6f4158829194b9b16b_2555024058541990967.png')
                 .passive().perCnt(1).handle(event => {
                     const { skill, trigger, playerInfo, cmds } = event;
                     if (trigger == 'game-start') {
@@ -2416,16 +2477,16 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
                 .src('https://patchwiki.biligame.com/images/ys/8/82/izm590u04twm2v4y5md823l6fqeevof.png',
                     'https://act-upload.mihoyo.com/wiki-user-upload/2024/07/07/258999284/78e32bb625cf50b2f92487f8577bff6b_4076485311764645060.png')
                 .passive().handle(event => {
-                    const { source, dmg, talent, eheros } = event;
+                    const { source, allDmg, talent, eheros } = event;
                     if (source != 2104) return;
-                    let fdmg = Math.min(5, Math.max(0, dmg.reduce((a, b) => a + Math.max(0, b), 0) - 2));
+                    let fdmg = Math.min(5, Math.max(0, allDmg - 2));
                     if (fdmg <= 0) return;
                     if (talent) {
                         const ocnt = eheros.getFront().heroStatus.getUseCnt(122) ?? 0;
                         const fcnt = (ocnt + fdmg) * 2;
                         fdmg = fcnt - ocnt;
                     }
-                    return { triggers: 'after-dmg', statusOppo: [[122, fdmg]] }
+                    return { triggers: 'dmg-after', statusOppo: [[122, fdmg]] }
                 })
         ),
 
@@ -2754,7 +2815,7 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
                     if (hp - getdmg[hidx] > 7) return;
                     if (ver.lt('v5.1.0') && useCnt || ver.gte('v5.1.0') && useCntPerRound) return;
                     cmds.getEnergy(1, { hidxs: hidx });
-                    return { triggers: 'after-getdmg' }
+                    return { triggers: 'getdmg-after' }
                 })
         ),
 

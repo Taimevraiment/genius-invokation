@@ -24,6 +24,10 @@ export interface SupportHandleRes {
     isAfterSkill?: boolean,
     notLog?: boolean,
     addDmgCdt?: number,
+    addDmg?: number,
+    addDmgType1?: number,
+    addDmgType2?: number,
+    addDmgType3?: number,
 }
 
 export interface SupportExecRes {

@@ -657,7 +657,7 @@ const allSummons: Record<number, (...args: any) => ReturnType<typeof summon>> = 
 
     116140: () => summon('银色豚兽').useCnt(2).damage(0).physical().variables('effect')
         .description('【结束阶段：】治疗受伤最多的我方角色1点。；【我方其他召唤物造成伤害时：】自身凶猛值+1。；【此卡牌被弃置时：】如果[可用次数]为0，造成等同于凶猛值的[物理伤害]。；[useCnt]')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/b75e22727bfd6da3c7c149c1d7f1501c_5521261874533917518.png')
         .handle((summon, event) => {
             const { heros, trigger, isSummon } = event;
             const triggers: Trigger[] = ['phase-end', 'destroy'];
@@ -677,22 +677,21 @@ const allSummons: Record<number, (...args: any) => ReturnType<typeof summon>> = 
         }),
 
     116141: () => summon('露米·普通厉害形态').useCnt(1).damage(1).description('{defaultAtk。}')
-        .src('#'),
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/20668325b2d852048b3fcc5d29f22f60_8418514249778545400.png'),
 
     116142: () => summon('露米·超厉害形态').useCnt(1).damage(2).description('{defaultAtk。}')
-        .src('#'),
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/05b15ee82e5dcbde2411b153da60e770_3709943721539857489.png'),
 
     116145: () => summon('颜色罕见的豚兽').useCnt(2).description('【结束阶段：】不进行任何行动。；[useCnt]')
-        .src('#'),
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/489de2e801356fdc0cda04302ef2594b_8128692739745705939.png'),
 
     116148: () => summon('凶猛伙伴').useCnt(1).damage(2).physical().description('{defaultAtk，然后触发【此卡牌】以外我方全体召唤物的【结束阶段】效果。}')
-        .src('#')
+        .src('https://act-upload.mihoyo.com/wiki-user-upload/2026/12/16/258999284/fff5c8ab2aacfaca501e2636859480b8_8699211296032357242.png')
         .handle((summon, event) => ({
             triggers: 'phase-end',
             exec: cmds => {
-                const { summons } = event;
                 summon.phaseEndAtk(cmds)
-                    .summonTrigger({ selectSummon: summons.filter(s => s.entityId != summon.entityId).map(s => s.entityId) });
+                    .summonTrigger({ selectSummon: event.summons.filter(s => s.entityId != summon.entityId).map(s => s.entityId) });
             }
         })),
 

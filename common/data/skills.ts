@@ -26,6 +26,8 @@ export const allSkills: Record<number, () => SkillBuilder> = {
             cmds.changeDice({ cnt: 2, element: COST_TYPE.Cryo }).discard({ cnt, card: 0 }).getEnergy(cnt, { isSp: true });
         }),
 
+    11184: () => skill('镂骨彻心').description('{dealDmg}。').elemental().readySkill().damage(4),
+
     12074: () => skill('苍鹭震击').description('{dealDmg}。').elemental().readySkill().damage(3),
 
     12104: () => skill('衡平推裁').description('{dealDmg}，如果生命值至少为6，则对自身造成1点[穿透伤害]，使伤害+1。')
@@ -96,6 +98,9 @@ export const allSkills: Record<number, () => SkillBuilder> = {
             const { playerInfo: { discardCnt, reconcileCnt } } = event;
             return { addDmgCdt: isCdt(discardCnt + reconcileCnt > 0, 1) }
         }),
+
+    16137: () => skill('灵驹飞踏').description('{dealDmg}，自动免费打出手牌中的1张【crd211】。').elemental().damage(1)
+        .handle(({ cmds }) => cmds.useCard({ card: 211 }).res),
 
     17126: () => skill('幻戏').description('{dealDmg}。；使用此技能不会获得[充能]。').normal().energy(-1).damage(4),
 

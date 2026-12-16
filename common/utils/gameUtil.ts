@@ -328,6 +328,7 @@ export const getEntityHandleEvent = <T extends InputHandle<Partial<EntityHandleE
     const opponent = players[pidx ^ 1];
     const { hidx = player.hidx ?? 0, minusDiceCard = 0, hcard = null, skill, dmgedHidx = opponent.hidx ?? 0,
         isMinusDiceCard = !!hcard && hcard.rawDiceCost > minusDiceCard, heros = player.heros, isMinusDiceTalent = true,
+        getdmg = player.heros.map(() => -1), dmg = player.heros.map(() => -1),
     } = event;
     const hero = player.heros[hidx];
     return {
@@ -338,7 +339,7 @@ export const getEntityHandleEvent = <T extends InputHandle<Partial<EntityHandleE
         combatStatus: player.combatStatus,
         pile: player.pile,
         hcards: player.handCards,
-        hcardsCnt: player.handCards.length,
+        get hcardsCnt() { return player.handCards.length },
         summons: player.summons,
         supports: player.supports,
         phase: player.phase,
@@ -353,7 +354,7 @@ export const getEntityHandleEvent = <T extends InputHandle<Partial<EntityHandleE
         esummons: opponent.summons,
         esupports: opponent.supports,
         ehcards: opponent.handCards,
-        ehcardsCnt: opponent.handCards.length,
+        get ehcardsCnt() { return opponent.handCards.length },
         ephase: opponent.phase,
         eplayerInfo: opponent.playerInfo,
         trigger: '' as Trigger,
@@ -375,8 +376,10 @@ export const getEntityHandleEvent = <T extends InputHandle<Partial<EntityHandleE
         minusDiceSkill: skill?.costChange[3] ?? [], // 技能当前被x减费后留存的骰子数
         dmgedHidx,
         eDmgedHero: opponent.heros[dmgedHidx] ?? NULL_HERO(),
-        getdmg: player.heros.map(() => -1),
-        dmg: player.heros.map(() => -1),
+        dmg,
+        get allDmg() { return dmg.reduce((a, c) => a + Math.max(0, c), 0) },
+        getdmg,
+        get allGetdmg() { return getdmg.reduce((a, c) => a + Math.max(0, c), 0) },
         hasDmg: false,
         selectHeros: [],
         selectSummon: -1,

@@ -23,6 +23,7 @@ import { ArrayHero, ArrayStatus, ArraySummon, ArraySupport, EntityHandleEvent, I
 import { CardHandleRes, GICard } from '../../common/data/builder/cardBuilder.js';
 import { StatusHandleRes } from '../../common/data/builder/statusBuilder.js';
 import { SummonHandleRes } from '../../common/data/builder/summonBuilder.js';
+import { SupportHandleRes } from '../../common/data/builder/supportBuilder.js';
 import { cardsTotal, newCard, parseCard } from '../../common/data/cards.js';
 import { herosTotal, newHero, parseHero } from '../../common/data/heros.js';
 import { newSkill } from '../../common/data/skills.js';
@@ -1648,6 +1649,7 @@ export default class GeniusInvokationRoom {
                             source: ELEMENT_REACTION.LunarCrystallize,
                             isPriority: true,
                             isUnshift: true,
+                            isImmediate: true,
                         });
                     } else {
                         res.elTips[elTipIdx] = ['结晶', attachElement, dmgElement];
@@ -2146,8 +2148,8 @@ export default class GeniusInvokationRoom {
                 const chi = (atkHidx + i) % ahlen;
                 const trgs = atriggers[isSummon > -1 ? atkHidx : chi];
                 if (!trgs.has('dmg') && !trgs.has('other-dmg')) continue;
-                const hfieldres = this._detectHero(atkPidx, 'after-dmg', {
-                    types: [STATUS_TYPE.Usage, STATUS_TYPE.AddDamage],
+                const hfieldres = this._detectHero(atkPidx, 'dmg-after', {
+                    types: [STATUS_TYPE.Usage, STATUS_TYPE.AddDamage, STATUS_TYPE.Attack],
                     hidxs: chi,
                     skill,
                     isSummon,
@@ -2166,9 +2168,9 @@ export default class GeniusInvokationRoom {
                 });
             }
             if (atriggers[atkHidx].has('dmg')) {
-                this._detectSupport(pidx, 'after-dmg', {
+                this._detectSupport(pidx, 'dmg-after', {
                     skill,
-                    getdmg: getdmg(),
+                    dmg: getdmg(),
                     dmgElement,
                     source: source,
                 });
@@ -2177,7 +2179,7 @@ export default class GeniusInvokationRoom {
                 const chi = (dmgedHidx + i) % ehlen;
                 const trgs = etriggers[chi];
                 if (!trgs.has('getdmg')) continue;
-                this._detectHero(dmgedPidx, 'after-getdmg', {
+                this._detectHero(dmgedPidx, 'getdmg-after', {
                     types: STATUS_TYPE.Usage,
                     hidxs: chi,
                     getdmg: getdmg(),
@@ -2276,7 +2278,7 @@ export default class GeniusInvokationRoom {
                 currCard.hasSubtype(CARD_SUBTYPE.Weapon) && userType == hero.weaponType ||
                 currCard.hasSubtype(CARD_SUBTYPE.Relic) ||
                 currCard.hasSubtype(CARD_SUBTYPE.Food) && !hero.heroStatus.has(303300) ||
-                currCard.hasSubtype(CARD_SUBTYPE.Talent) && userType == hero.id && (hero.isFront || !currCard.hasSubtype(CARD_SUBTYPE.Action) || currCard.type == CARD_TYPE.Event) ||
+                currCard.hasSubtype(CARD_SUBTYPE.Talent) && userType == hero.id && (hero.isFront || !cardres.cmds?.hasCmds('useSkill')) ||
                 currCard.hasSubtype(CARD_SUBTYPE.Vehicle) && (userType == 0 || userType == hero.id)
             );
         });
@@ -3412,11 +3414,11 @@ export default class GeniusInvokationRoom {
      * @returns minusDiceHero 减少切换角色骰子, minusDiceCard 减少使用卡骰子,
      */
     private _detectSupport(pidx: number, otrigger: Trigger | Trigger[] | Set<Trigger>, options: {
-        switchHeroDiceCnt?: number, hcard?: Card, minusDiceCard?: number, hidx?: number,
+        switchHeroDiceCnt?: number, hcard?: Card, minusDiceCard?: number, hidx?: number, dmg?: number[],
         getdmg?: number[], heal?: number[], sourceStatus?: Status, skill?: Skill, source?: number,
         sourceSummon?: Summon, cSupport?: Support | Support[], isAfterSkill?: boolean, dmgElement?: DamageType,
     } = {}) {
-        const { hidx, hcard, skill, getdmg, heal, sourceStatus, sourceSummon, cSupport, source, isAfterSkill, dmgElement } = options;
+        const { hidx, hcard, skill, getdmg, dmg, heal, sourceStatus, sourceSummon, cSupport, source, isAfterSkill, dmgElement } = options;
         let { switchHeroDiceCnt = 0, minusDiceCard = 0 } = options;
         const triggers = convertToArray(otrigger);
         const { name, supports } = this.players[pidx];
@@ -3438,6 +3440,7 @@ export default class GeniusInvokationRoom {
                     skill,
                     switchHeroDiceCnt,
                     getdmg,
+                    dmg,
                     heal,
                     source,
                     sourceStatus,
@@ -3476,7 +3479,10 @@ export default class GeniusInvokationRoom {
                     const taskName = `_detectSupport-p${pidx}-${support.name}(${support.entityId}):${trigger}`;
                     this.taskQueue.addTask(taskName, async () => {
                         const { cmds, isDestroy, isCancel } = execute();
-                        if (isCancel) return this.emit(`${taskName}-cancel`, pidx, { notPreview: true });
+                        if (isCancel) {
+                            this.emit(`${taskName}-cancel`, pidx, { notPreview: true });
+                            return true;
+                        }
                         const sptIdx = supports.findIndex(s => s.entityId == support.entityId);
                         if (supportres.isExchange && !eSupports.isFull) {
                             const exchangeTaskName = `doSupport-exchange:${support.name}(${support.entityId})`;
@@ -3511,16 +3517,20 @@ export default class GeniusInvokationRoom {
      * @param pidx 玩家序号
      * @param otrigger 触发时机
      */
-    private _detectHandcards(pidx: number, otrigger: Trigger | Trigger[] | Set<Trigger>, options: { cCard?: Card, hidx?: number } = {}) {
-        const { cCard, hidx } = options;
+    private _detectHandcards(pidx: number, otrigger: Trigger | Trigger[] | Set<Trigger>, options: {
+        cCard?: Card, hidx?: number, hcard?: Card, exclude?: Card | Card[]
+    } = {}) {
+        const { cCard, hidx, hcard, exclude } = options;
         const triggers = convertToArray(otrigger);
-        const handcards = cCard ? [cCard] : this.players[pidx].handCards.slice().sort((a, b) => b.entityId - a.entityId);
+        const excludes = convertToArray(exclude);
+        const handcards = cCard ? [cCard] : this.players[pidx].handCards
+            .filter(c => excludes.every(e => e.entityId != c.entityId)).sort((a, b) => b.entityId - a.entityId);
         let isInvalid = false;
         let diceEl: DiceCostType | undefined;
         for (const card of handcards) {
-            if (card.type != CARD_TYPE.Equipment) {
+            if (card.type != CARD_TYPE.Equipment || card.variables.handcard) {
                 for (const trigger of triggers) {
-                    const handcardres = card.handle(card, { pidx, ...this.handleEvent, trigger, hidx });
+                    const handcardres = card.handle(card, { pidx, ...this.handleEvent, trigger, hidx, hcard });
                     if (this._hasNotTriggered(handcardres.triggers, trigger)) continue;
                     this.taskQueue.addTask(`doHandcards-${card.name}(${card.id}):${trigger}`, () => {
                         handcardres.exec?.();
@@ -3614,6 +3624,7 @@ export default class GeniusInvokationRoom {
         this._detectSummon(pidx, trigger, options);
         this._detectSupport(pidx, trigger, { ...options, minusDiceCard });
         isInvalid ||= this._detectHandcards(pidx, trigger, { cCard: options.hcard }).isInvalid;
+        this._detectHandcards(pidx, trigger, { hcard: options.hcard, exclude: options.hcard });
         return { isInvalid }
     }
     /**
@@ -3983,7 +3994,7 @@ export default class GeniusInvokationRoom {
                         const discards: Card[] = [];
                         let discardCnt = cnt || 1;
                         const unselectedCards = handCards.filter(c => c.entityId != withCard?.entityId).sort((a, b) => b.entityId - a.entityId);
-                        if (cmd == 'stealCard' && unselectedCards.length == 0) return;
+                        if (cmd == 'stealCard' && unselectedCards.length == 0) return true;
                         const discardIdxs = (ohidxs ?? []).map(ci => handCards.filter(c => c.entityId != withCard?.entityId)[ci].entityId);
                         if (discardIdxs.length > 0) {
                             discards.push(...clone(unselectedCards.filter(c => discardIdxs.includes(c.entityId))));
@@ -4614,7 +4625,10 @@ export default class GeniusInvokationRoom {
                             const costCards = hcardsSorted.filter(c => c.currDiceCost == cost);
                             cardIdx = this._random(costCards)[0]?.cidx ?? -1;
                         }
-                        const cancelLog = () => this._writeLog(`[${cplayer.name}](${cpidx})[${handCards[cardIdx]?.name}](#${cardIdx})未打出成功`, 'system')
+                        const cancelLog = () => {
+                            this._writeLog(`[${cplayer.name}](${cpidx})[${handCards[cardIdx]?.name}](#${cardIdx})未打出成功`, 'system');
+                            return true;
+                        }
                         if (cardIdx == -1) return cancelLog();
                         const { isValid, heroCanSelect } = this._checkCard(cpidx, cardIdx, { autoUse: true });
                         if (!isValid) return cancelLog();
@@ -4644,7 +4658,7 @@ export default class GeniusInvokationRoom {
                             selectSupport = this._random(supports.length - 1);
                         }
                         this._useCard(cpidx, cardIdx, [], { selectHeros, selectSummon, selectSupport, autoUse: true });
-                    }, { isImmediate, isPriority, isUnshift });
+                    }, { isImmediate, isPriority, isUnshift, delayAfter: 1e3 });
                     break;
                 }
             }
@@ -5381,7 +5395,7 @@ export default class GeniusInvokationRoom {
                 costChange[sidx][1] -= addDice[1];
             }
         }
-        const calcDmgChange = <T extends CardHandleRes | StatusHandleRes | SummonHandleRes>(res: T) => {
+        const calcDmgChange = <T extends CardHandleRes | StatusHandleRes | SummonHandleRes | SupportHandleRes>(res: T) => {
             if (skill?.isReadySkill) {
                 dmgChange[0] += (res.addDmg ?? 0) + (res[`addDmgType${skill.type}`] ?? 0);
             } else {
@@ -5454,6 +5468,7 @@ export default class GeniusInvokationRoom {
         });
         player.supports.forEach(support => {
             const sptres = support.handle(support, { ...handleEvent, trigger: 'calc' });
+            calcDmgChange(sptres);
             calcCostChange(sptres, support.entityId);
         });
         if (skill?.isReadySkill) {

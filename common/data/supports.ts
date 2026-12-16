@@ -56,14 +56,14 @@ const supportTotal: Record<number, (...args: any) => ReturnType<typeof support>>
     })),
     // 斗争之火
     300006: (cnt: number = 0) => support().collection(cnt).handle((support, event) => {
-        const { getdmg = [], supports = [], esupports = [], trigger } = event;
+        const { allGetdmg, supports, esupports, trigger } = event;
         const isTriggered = support.useCnt > Math.max(...[...supports, ...esupports].filter(s => s.id == support.id && s.entityId != support.entityId).map(s => s.useCnt));
         if (trigger == 'phase-start' && !isTriggered) return;
-        const supportCnt = isCdt(trigger == 'after-dmg', getdmg.reduce((a, c) => a + Math.max(0, c), 0), 0);
+        const supportCnt = isCdt(trigger == 'dmg-after', allGetdmg, 0);
         return {
-            triggers: ['after-dmg', 'phase-start'],
+            triggers: ['dmg-after', 'phase-start'],
             exec: cmds => {
-                if (trigger == 'after-dmg') support.addUseCnt(supportCnt);
+                if (trigger == 'dmg-after') support.addUseCnt(supportCnt);
                 else if (trigger == 'phase-start') {
                     support.setUseCnt();
                     cmds.getStatus(300007);
@@ -510,6 +510,32 @@ const supportTotal: Record<number, (...args: any) => ReturnType<typeof support>>
             const { trigger, eheros } = event;
             if (trigger != 'phase-end') return;
             cmds.attack(0, DAMAGE_TYPE.Physical, { hidxs: eheros.allHidxs({ cdt: h => h.heroStatus.has(106) }) });
+        }
+    })),
+    // 融化祝佑·极限连域
+    303151: () => support().permanent().handle((_, event) => ({
+        triggers: ['phase-dice', 'dmg-after'],
+        element: [DICE_COST_TYPE.Pyro, DICE_COST_TYPE.Cryo],
+        cnt: [2, 2],
+        exec: cmds => {
+            const { trigger, allDmg } = event;
+            if (trigger == 'phase-dice') return;
+            if (allDmg < 4) return { isCancel: true }
+            cmds.getCard(1);
+        }
+    })),
+    // 融化祝佑·极限骤温
+    303152: () => support().permanent().perCnt(2).handle((support, event) => ({
+        triggers: ['phase-dice', 'skilltype1'],
+        element: [DICE_COST_TYPE.Pyro, DICE_COST_TYPE.Cryo],
+        cnt: [2, 2],
+        addDmgType1: 1,
+        minusDiceSkill: isCdt(support.perCnt > 0, { skilltype1: [0, 1, 0] }),
+        isNotAddTask: true,
+        exec: () => {
+            const { trigger, isMinusDiceSkill } = event;
+            if (trigger == 'phase-dice') return;
+            if (isMinusDiceSkill) support.minusPerCnt();
         }
     })),
     // 璃月港口
@@ -1044,7 +1070,7 @@ const supportTotal: Record<number, (...args: any) => ReturnType<typeof support>>
     }),
     // 噩梦的预兆
     321041: () => support().permanent().handle(() => ({
-        triggers: 'phase-start',
+        triggers: ['enter', 'phase-start'],
         exec: cmds => {
             cmds.getStatus(201, { cnt: 1, mode: CMD_MODE.HighHandCard, isOppo: true })
                 .getStatus(201, { mode: CMD_MODE.TopPileCard });
@@ -1564,6 +1590,18 @@ const supportTotal: Record<number, (...args: any) => ReturnType<typeof support>>
             }
         }
     }),
+    // 宁宁·黑蛋
+    322036: () => support().collection(3).handle((support, event) => ({
+        triggers: ['enter', 'phase-start', 'destroy'],
+        exec: cmds => {
+            const { trigger, pile } = event;
+            if (trigger == 'destroy') return cmds.changeDice({ cnt: 3 }).res;
+            const cardFilter = (c: Card) => (c.type == CARD_TYPE.Support || c.type == CARD_TYPE.Event) && c.rawDiceCost >= 3;
+            if (pile.filter(cardFilter).length < 3) return { isDestroy: true }
+            cmds.getCard(1, { cardFilter, isFromPile: true });
+            return { isDestroy: support.minusUseCnt() == 0 }
+        },
+    })),
     // 参量质变仪
     323001: () => support().collection().handle(support => ({
         triggers: ['el-dmg', 'el-getdmg', 'el-getdmg-oppo'],
@@ -1697,6 +1735,8 @@ const supportTotal: Record<number, (...args: any) => ReturnType<typeof support>>
     331013: () => elTransfiguration(ELEMENT_TYPE.Pyro, ELEMENT_TYPE.Dendro, 'Burning', 13),
     // 元素幻变：冻结祝佑
     331014: () => elTransfiguration(ELEMENT_TYPE.Hydro, ELEMENT_TYPE.Cryo, 'Frozen', 14),
+    // 元素幻变：融化祝佑
+    331015: () => elTransfiguration(ELEMENT_TYPE.Pyro, ELEMENT_TYPE.Cryo, 'Melt', 15),
 
 }
 
