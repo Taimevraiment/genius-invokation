@@ -3078,7 +3078,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
         .src('#')
         .handle((_, event) => {
             const { heros, hero: { heroStatus }, cmds, skill } = event;
-            const talentCnt = heros.reduce((a, c) => a + c.equipments.filter(s => s.hasSubtype(CARD_SUBTYPE.Talent)).length, 0);
+            const talentCnt = 1 + heros.reduce((a, c) => a + c.equipments.filter(s => s.hasSubtype(CARD_SUBTYPE.Talent)).length, 0);
             if (talentCnt > 0) cmds.getStatus([[111183, talentCnt * 3]]);
             if (skill?.id != 11184 && skill?.id != 11183 || heroStatus.get(111183)?.useCnt != 9) return;
             return { triggers: 'skill', addDmgCdt: 3 }

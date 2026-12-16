@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# TypeScript incremental build cache
+*.tsbuildinfo
+**/*.tsbuildinfo
+
 # 隐私数据
 secretData.ts
 db.ts

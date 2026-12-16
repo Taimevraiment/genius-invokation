@@ -699,10 +699,10 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
     111181: () => status('奇谋').heroStatus().icon('ski,1').roundCnt(2).type(STATUS_TYPE.Usage, STATUS_TYPE.Enchant)
         .description('所附属角色造成的[物理伤害]变为[冰元素伤害]。；【所附属角色使用普通攻击后：】附属5层【sts111182】。；【所附属角色以外的我方造成伤害时：】附属1层【sts111183】\\；如果造成的伤害不低于3，则额外附属2层【sts111183】。；【所附属角色切换至后台时：】移除【sts111182】、【sts111183】以及此牌。；[roundCnt]')
         .handle((status, event) => {
-            const { cmds, allDmg, trigger, hero: { heroStatus }, skill } = event;
-            if (trigger == 'after-skilltype1') cmds.getStatus(111182);
+            const { cmds, allDmg, trigger, hero: { heroStatus, hidx }, skill } = event;
+            if (trigger == 'after-skilltype1') cmds.getStatus(111182, { hidxs: hidx });
             else if (trigger == 'dmg-after' && (!skill?.isHeroSkill || getHidById(skill.id) != getHidById(status.id))) {
-                cmds.getStatus([[111183, allDmg >= 3 ? 3 : 1]]);
+                cmds.getStatus([[111183, allDmg >= 3 ? 3 : 1]], { hidxs: hidx });
             }
             return {
                 triggers: ['dmg-after', 'after-skilltype1', 'switch-from'],

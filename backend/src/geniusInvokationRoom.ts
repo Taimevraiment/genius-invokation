@@ -3624,7 +3624,7 @@ export default class GeniusInvokationRoom {
         this._detectSummon(pidx, trigger, options);
         this._detectSupport(pidx, trigger, { ...options, minusDiceCard });
         isInvalid ||= this._detectHandcards(pidx, trigger, { cCard: options.hcard }).isInvalid;
-        this._detectHandcards(pidx, trigger, { hcard: options.hcard, exclude: options.hcard });
+        if (options.hcard) this._detectHandcards(pidx, trigger, { hcard: options.hcard, exclude: options.hcard });
         return { isInvalid }
     }
     /**
