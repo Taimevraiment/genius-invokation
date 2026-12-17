@@ -195,29 +195,20 @@ export class GICard extends Entity {
         } else if (subType.includes(CARD_SUBTYPE.Talent)) {
             const hro = `hro${hid}`;
             const ski = `ski${hid},${userType}`;
-            if (subType.includes(CARD_SUBTYPE.Action)) {
-                if (!this.UI.explains.includes(ski)) this.UI.explains.unshift(ski);
-                const ohandle = handle;
-                const skillId = userType == -2 || userType == -4 ? -1 : hid * 10 + (userType as number) + 1;
-                const needFront = userType != -1 && userType != -4;
-                handle = (card, event, ver) => {
-                    const { slotUse, autoUse, cmds } = event;
-                    const ohandleres = ohandle?.(card, event, ver);
-                    if (slotUse && !cmds.isUseSkill && skillId != -1) {
-                        cmds.useSkill({ skillId, autoUse });
-                        const afterCmds = [...cmds.after.value];
-                        cmds.group().addCmds(afterCmds);
-                        return { triggers: 'skill', ...ohandleres }
-                    }
-                    return { ...ohandleres, isValid: (ohandleres?.isValid ?? true) && (!needFront || !!event.heros.get(hid)?.isFront) };
+            if (!this.UI.explains.includes(ski)) this.UI.explains.unshift(ski);
+            const ohandle = handle;
+            const skillId = +userType < 0 ? -1 : hid * 10 + +userType + 1;
+            const needFront = userType != -1 && userType != -4;
+            handle = (card, event, ver) => {
+                const { slotUse, autoUse, cmds } = event;
+                const ohandleres = ohandle?.(card, event, ver);
+                if (slotUse && !cmds.isUseSkill && skillId > -1) {
+                    cmds.useSkill({ skillId, autoUse });
+                    const afterCmds = [...cmds.after.value];
+                    cmds.group().addCmds(afterCmds);
+                    return { triggers: 'skill', ...ohandleres }
                 }
-            }
-            if (userType == -3) {
-                const ohandle = handle;
-                handle = (card, event, ver) => {
-                    const ohandleres = ohandle?.(card, event, ver);
-                    return { ...ohandleres, isValid: (ohandleres?.isValid ?? true) && !!event.heros.get(hid)?.isFront };
-                }
+                return { ...ohandleres, isValid: (ohandleres?.isValid ?? true) && (!needFront || !!event.heros.get(hid)?.isFront) };
             }
             this.UI.description = this.UI.description
                 .replace(/{action，([^\}]*)}/, `[战斗行动]：我方出战角色为【hro】时，装备此牌。；【hro】装备此牌后，立刻使用一次‹#f4dca2【ski】›，$1。`)
@@ -547,9 +538,9 @@ class CardBuilder extends BaseCostBuilder {
         return this;
     }
     done() {
-        let userType = this._userType.get(this._curVersion, 0);
-        if (this._subtype.includes(CARD_SUBTYPE.Weapon)) {
-            userType ||= WEAPON_TYPE_CODE_KEY[Math.floor(this._id / 100) % 10 as WeaponTypeCode];
+        let userType = this._userType.get(this._curVersion, -1);
+        if (this._subtype.includes(CARD_SUBTYPE.Weapon) && userType == -1) {
+            userType = WEAPON_TYPE_CODE_KEY[Math.floor(this._id / 100) % 10 as WeaponTypeCode];
         }
         if (this._type == CARD_TYPE.Support) {
             const handle = this._handle;
