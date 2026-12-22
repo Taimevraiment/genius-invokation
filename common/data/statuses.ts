@@ -697,7 +697,7 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
         })),
 
     111181: () => status('奇谋').heroStatus().icon('ski,1').roundCnt(2).type(STATUS_TYPE.Usage, STATUS_TYPE.Enchant)
-        .description('所附属角色造成的[物理伤害]变为[冰元素伤害]。；【所附属角色使用普通攻击后：】附属5层【sts111182】。；【所附属角色以外的我方造成伤害时：】附属1层【sts111183】\\；如果造成的伤害不低于3，则额外附属2层【sts111183】。；【所附属角色切换至后台时：】移除【sts111182】、【sts111183】以及此牌。；[roundCnt]')
+        .description('所附属角色造成的[物理伤害]变为[冰元素伤害]。；【所附属角色使用普通攻击后：】附属5层【sts111182】。；【所附属角色以外的我方造成伤害时：】附属1层【sts111183】\\；如果造成的伤害不低于3，则额外附属2层【sts111183】。；【所附属角色切换至后台时：】移除【sts111181】、【sts111182】以及【sts111183】。；[roundCnt]')
         .handle((status, event) => {
             const { cmds, allDmg, trigger, hero: { heroStatus, hidx }, skill } = event;
             if (trigger == 'after-skilltype1') cmds.getStatus(111182, { hidxs: hidx });
@@ -717,11 +717,11 @@ const allStatuses: Record<number, (...args: any) => ReturnType<typeof status>> =
         }),
 
     111182: () => status('欢悦').heroStatus().useCnt(5).maxCnt(10).type(STATUS_TYPE.Usage)
-        .description('此牌最多累计10层。；此效果每有5层，使用【crd111184】时，少花费一个[冰元素骰]。')
+        .description('最多累计10层。；此效果每有5层，使用【crd111184】时，少花费一个[冰元素骰]。')
         .handle((status, { hcard }) => ({ minusDiceCard: isCdt(hcard?.id == 111184, Math.floor(status.useCnt / 5)) })),
 
     111183: (cnt: number = 1) => status('争胜').heroStatus().useCnt(cnt).maxCnt(9).type(STATUS_TYPE.AddDamage)
-        .description('此牌最多累计9层。；【所附属角色使用〖rsk11184〗或〖ski,2〗时：】消耗此牌全部层数，每消耗3层，本次造成的伤害+1。')
+        .description('最多累计9层。；【所附属角色使用〖rsk11184〗或〖ski,2〗时：】消耗此牌全部层数，每消耗3层，本次造成的伤害+1。')
         .handle((status, event) => {
             const { skill } = event;
             if (skill?.id != 11184 && skill?.id != 11183) return;

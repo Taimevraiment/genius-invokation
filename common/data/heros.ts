@@ -372,7 +372,7 @@ const allHeros: Record<number, () => ReturnType<typeof hero>> = {
         .avatar('#AvatarIcon_Lohen')
         .normalSkill('西风枪术·破誓')
         .skills(
-            skill('奇兵诡出').description('本角色附属【sts111181】，并将一张【crd111184】加入手牌。')
+            skill('奇兵诡出').description('本角色附属【sts111181】，并将1张【crd111184】加入手牌。')
                 .src('#',
                     '')
                 .elemental().cost(2).handle(({ cmds }) => (cmds.getCard(1, { card: 111184 }), { status: 111181 })),

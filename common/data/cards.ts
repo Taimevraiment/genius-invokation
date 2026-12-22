@@ -1322,7 +1322,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
         .handle((card, event) => {
             const { execmds, hidx, hero, source, trigger } = event;
             if (trigger == 'phase-start' && card.useCnt > 1 && hero.isHurt) {
-                execmds.heal(Math.floor(card.useCnt / 2), { hidxs: hidx });
+                if (card.useCnt > 1) execmds.heal(Math.floor(card.useCnt / 2), { hidxs: hidx });
                 return { triggers: trigger }
             }
             if (card.useCnt >= 4 || source.toString().startsWith('312')) return;
@@ -1337,7 +1337,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
             const isFull = +(card.useCnt == 4);
             if (trigger == 'skill-dmg') return { triggers: trigger, addDmgCdt: isFull }
             if (trigger == 'phase-start' && card.useCnt > 1 && hero.isHurt) {
-                execmds.heal(Math.floor(card.useCnt / 2) + isFull, { hidxs: hidx });
+                if (card.useCnt > 1) execmds.heal(Math.floor(card.useCnt / 2) + isFull, { hidxs: hidx });
                 return { triggers: trigger }
             }
             if (card.useCnt >= 4 || source.toString().startsWith('312')) return;
@@ -4751,6 +4751,7 @@ const allCards: Record<number, () => ReturnType<typeof card>> = {
         .handle((_, event) => {
             const { selectSummon, cmds } = event;
             cmds.addUseCnt({ summon: selectSummon, ignoreMax: true }).summonTrigger({ selectSummon });
+            return { notPreview: true }
         }),
 
     116147: () => card().name('凶猛伙伴').event().costSame(1)
